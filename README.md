@@ -127,16 +127,7 @@ Uplift Score
 - **AUQC**: Area Under the Qini Curve
 - **Uplift@K**: Uplift at top K percentile (default K=30)
 
-## Citation
 
-```bibtex
-@inproceedings{wu2026teum,
-  title={TEUM: Team Effect-aware Uplift Modeling for Online Games},
-  author={Wu, Ziming and Yao, Peicheng and Zhong, Hanwen and Hou, Xiaohan and Lai, Fuming and Lian, Shaobing},
-  booktitle={Proceedings of the 32nd ACM SIGKDD Conference on Knowledge Discovery and Data Mining},
-  year={2026}
-}
-```
 
 ## License
 
