@@ -1,6 +1,6 @@
 # TEUM: Team Effect-aware Uplift Modeling for Online Games
 
-This is the official implementation of the paper:
+This is the implementation details of the paper (The full code is coming soon!)
 
 > **TEUM: Team Effect-aware Uplift Modeling for Online Games**
 > Ziming Wu, Peicheng Yao, Hanwen Zhong, Xiaohan Hou, Fuming Lai, Shaobing Lian
