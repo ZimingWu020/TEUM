@@ -1,0 +1,71 @@
+# TEUM Default Configuration
+# Hyperparameters from the paper.
+
+data:
+  format: csv
+  train_path: ""
+  val_path: ""
+  test_path: ""
+  player_feature_columns: []
+  teammate_feature_columns: []
+  treatment_column: treatment
+  team_treatment_column: team_treatment
+  # Optional: one treatment column per teammate, so that L_ttp supervises each
+  # teammate's propensity with that teammate's own treatment (Eq. 4).  If left
+  # empty, the aggregated team_treatment_column is used for every teammate.
+  teammate_treatment_columns: []
+  outcome_column: outcome
+  team_size: 2
+
+model:
+  embedding_dim: 128
+  num_attention_heads: 4
+  tff_dropout: 0.1
+  ttp_hidden_dims: [64, 32]
+  ptp_hidden_dims: [64, 32]
+  head_hidden_dims: [128, 64]
+  gan_generator_dims: [256, 128]
+  gan_discriminator_dims: [128, 64]
+  activation: relu
+  gan_generator_output_activation: relu
+  # Ablation switches (Section 5.4); all true reproduces the full TEUM.
+  use_teammate_feature_fusion: true
+  use_teammate_propensity_fusion: true
+  use_decoupled_team_effect_loss: true
+
+training:
+  phase1:
+    learning_rate: 5.0e-4
+    lr_decay_steps: 1000
+    lr_decay_rate: 0.96
+    batch_size: 1024
+    max_epochs: 20
+    early_stopping_patience: 5
+    early_stopping_metric: auuc   # auuc | auqc | uplift_at_k
+    loss_weights:                 # L = team * L_team + ttp * L_ttp + ptp * L_ptp
+      team: 1.0
+      ttp: 1.0
+      ptp: 1.0
+  phase2:
+    learning_rate_generator: 1.0e-4
+    learning_rate_discriminator: 1.0e-4
+    lr_decay_steps: 1000
+    lr_decay_rate: 0.96
+    batch_size: 1024
+    max_epochs: 20
+    early_stopping_patience: 5
+    early_stopping_metric: auuc
+    loss_weights:                 # generator objective
+      adversarial: 1.0            # non-saturating GAN loss
+      team_gan: 1.0               # L_team on generated embeddings
+      kl: 1.0                     # KL(P_G || P_data) on batch moments
+      mse: 0.0                    # optional per-sample embedding matching
+    discriminator_steps_per_generator: 1
+
+evaluation:
+  uplift_k: 30
+  uplift_score_mode: prob   # prob | logit | tau0 | tau1
+
+seed: 42
+log_dir: logs
+checkpoint_dir: checkpoints

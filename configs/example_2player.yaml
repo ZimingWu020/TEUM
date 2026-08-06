@@ -1,0 +1,80 @@
+# Example configuration for a 2-player (team_size=2) setting.
+# Column names match scripts/make_synthetic_data.py, so this config runs as-is:
+#   python scripts/make_synthetic_data.py --out_dir data --team_size 2
+#   python scripts/train.py --config configs/example_2player.yaml
+
+data:
+  format: csv
+  train_path: data/train.csv
+  val_path: data/val.csv
+  test_path: data/test.csv
+  player_feature_columns:
+    - player_f0
+    - player_f1
+    - player_f2
+    - player_f3
+  teammate_feature_columns:
+    # One list per teammate (team_size - 1 = 1 teammate), each with the same
+    # number of features as the player.
+    - - teammate1_f0
+      - teammate1_f1
+      - teammate1_f2
+      - teammate1_f3
+  treatment_column: treatment
+  team_treatment_column: team_treatment
+  teammate_treatment_columns:
+    - teammate1_treatment
+  outcome_column: outcome
+  team_size: 2
+
+model:
+  embedding_dim: 128
+  num_attention_heads: 4
+  tff_dropout: 0.1
+  ttp_hidden_dims: [64, 32]
+  ptp_hidden_dims: [64, 32]
+  head_hidden_dims: [128, 64]
+  gan_generator_dims: [256, 128]
+  gan_discriminator_dims: [128, 64]
+  activation: relu
+  gan_generator_output_activation: relu
+  use_teammate_feature_fusion: true
+  use_teammate_propensity_fusion: true
+  use_decoupled_team_effect_loss: true
+
+training:
+  phase1:
+    learning_rate: 5.0e-4
+    lr_decay_steps: 1000
+    lr_decay_rate: 0.96
+    batch_size: 1024
+    max_epochs: 20
+    early_stopping_patience: 5
+    early_stopping_metric: auuc
+    loss_weights:
+      team: 1.0
+      ttp: 1.0
+      ptp: 1.0
+  phase2:
+    learning_rate_generator: 1.0e-4
+    learning_rate_discriminator: 1.0e-4
+    lr_decay_steps: 1000
+    lr_decay_rate: 0.96
+    batch_size: 1024
+    max_epochs: 20
+    early_stopping_patience: 5
+    early_stopping_metric: auuc
+    loss_weights:
+      adversarial: 1.0
+      team_gan: 1.0
+      kl: 1.0
+      mse: 0.0
+    discriminator_steps_per_generator: 1
+
+evaluation:
+  uplift_k: 30
+  uplift_score_mode: prob
+
+seed: 42
+log_dir: logs
+checkpoint_dir: checkpoints
